@@ -2432,6 +2432,11 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .segmented button { padding: 8px 14px; border: 1px solid #9ca3af; border-radius: 8px; background: #fff; color: #1f2937; font-size: 13px; font-weight: 700; }
 .segmented button.on { background: #111827; border-color: #111827; color: #fff; }
 .pay-extra { margin-top: 12px; }
+.mpesa-phone-field .mpesa-phone-input { display: flex; align-items: stretch; width: 100%; min-width: 0; overflow: hidden; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; }
+.mpesa-phone-field .mpesa-phone-input:focus-within { border-color: #6b7280; box-shadow: 0 0 0 3px rgba(107,114,128,0.12); }
+.mpesa-phone-field .mpesa-phone-prefix { display: flex; flex: 0 0 auto; align-items: center; padding: 0 12px; border-right: 1px solid #e5e7eb; background: #f8fafc; color: #374151; font-size: 14px; font-weight: 650; }
+.mpesa-phone-field .mpesa-phone-input input { flex: 1; width: 100%; min-width: 0; min-height: 44px; border: 0; border-radius: 0; background: transparent; }
+.mpesa-phone-field .mpesa-phone-input input:focus { border: 0; box-shadow: none; }
 .change { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding: 10px 12px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f8fafc; font-size: 13px; }
 .change strong { font-size: 15px; }
 .change strong.neg { color: #b42318; }

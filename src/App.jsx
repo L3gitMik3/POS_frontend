@@ -219,6 +219,65 @@ function listOf(data) {
   if (Array.isArray(data)) return data;
   return data?.results || [];
 }
+const LIST_PAGE_SIZE = 10;
+const DATE_RANGES = [
+  ["day", "Today"],
+  ["week", "This week"],
+  ["month", "This month"],
+  ["all", "All time"],
+];
+function filterRowsByDate(rows, period) {
+  const end = new Date();
+  const start = new Date(end);
+  start.setHours(0, 0, 0, 0);
+  if (period === "week") start.setDate(start.getDate() - ((start.getDay() + 6) % 7));
+  else if (period === "month") start.setDate(1);
+
+  return rows
+    .filter((row) => {
+      if (period === "all") return true;
+      const createdAt = new Date(row.created_at);
+      return !Number.isNaN(createdAt.getTime()) && createdAt >= start && createdAt <= end;
+    })
+    .sort((a, b) => (new Date(b.created_at).getTime() || 0) - (new Date(a.created_at).getTime() || 0));
+}
+function DateRangeFilter({ value, onChange, label }) {
+  return (
+    <div className="segmented audit-periods" role="group" aria-label={label}>
+      {DATE_RANGES.map(([period, text]) => (
+        <button
+          key={period}
+          type="button"
+          className={value === period ? "on" : ""}
+          aria-pressed={value === period}
+          onClick={() => onChange(period)}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  );
+}
+function ListPagination({ total, page, onPageChange }) {
+  const pageCount = Math.max(1, Math.ceil(total / LIST_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  if (!total) return null;
+
+  return (
+    <div className="audit-pagination">
+      <span className="muted-small">
+        Showing {(currentPage - 1) * LIST_PAGE_SIZE + 1}–{Math.min(currentPage * LIST_PAGE_SIZE, total)} of {total}
+      </span>
+      {pageCount > 1 && (
+        <div className="audit-page-buttons">
+          <button className="ghost small" type="button" onClick={() => onPageChange(currentPage - 1)} disabled={currentPage === 1}>Previous</button>
+          <span className="muted-small">Page {currentPage} of {pageCount}</span>
+          <button className="ghost small" type="button" onClick={() => onPageChange(currentPage + 1)} disabled={currentPage === pageCount}>Next</button>
+        </div>
+      )}
+    </div>
+  );
+}
 async function allPages(apiFetch, path) {
   let page = 1;
   let rows = [];
@@ -457,7 +516,7 @@ export default function App() {
       <Topbar till={till} tokens={tokens} onLogout={handleLogout} />
 
       <div className="layout">
-        <Sidebar items={navItems} active={view} onSelect={setView} till={till} />
+        <Sidebar items={navItems} active={view} onSelect={setView} till={till} onLogout={handleLogout} />
 
         <section className={`content ${!till ? "till-setup-content" : ""}`}>
           {!tillLoaded ? (
@@ -553,9 +612,9 @@ function Topbar({ till, tokens, onLogout }) {
         {till && (
           <div className="till-badge">
             <span className="till-dot" />
-            <div>
+            <div className="till-details">
+              <span className="till-label">Active till</span>
               <strong>Till #{till.terminal_id || "terminal"}</strong>
-              <span>Session #{till.id}</span>
             </div>
           </div>
         )}
@@ -565,22 +624,48 @@ function Topbar({ till, tokens, onLogout }) {
   );
 }
 
-function Sidebar({ items, active, onSelect, till }) {
+function Sidebar({ items, active, onSelect, till, onLogout }) {
+  const [menuOpen, setMenuOpen] = useState(false);
+
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${menuOpen ? "menu-open" : ""}`}>
+      <div className="mobile-nav-actions">
+        <button
+          className="menu-toggle"
+          type="button"
+          aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
+          aria-expanded={menuOpen}
+          aria-controls="primary-navigation"
+          onClick={() => setMenuOpen((open) => !open)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        <button className="mobile-signout" type="button" onClick={onLogout}>Sign out</button>
+      </div>
       <nav className="navigation">
-        {items.map((it) => (
-          <button key={it.key} className={`nav ${active === it.key ? "active" : ""}`} onClick={() => onSelect(it.key)}>
-            <span>{it.label}</span>
-          </button>
-        ))}
+        <div id="primary-navigation" className="navigation-links">
+          {items.map((it) => (
+            <button
+              key={it.key}
+              className={`nav ${active === it.key ? "active" : ""}`}
+              onClick={() => {
+                onSelect(it.key);
+                setMenuOpen(false);
+              }}
+            >
+              <span>{it.label}</span>
+            </button>
+          ))}
+        </div>
       </nav>
       {till && (
         <div className="sidebar-foot">
-          <span className="eyebrow">Cashier session</span>
+          <span className="eyebrow">Till details</span>
           <strong>Till #{till.terminal_id || "terminal"}</strong>
           <span className="muted-small">
-            Session #{till.id} · Opened {new Date(till.opened_at || Date.now()).toLocaleString()}
+            Opened {new Date(till.opened_at || Date.now()).toLocaleString()}
           </span>
         </div>
       )}
@@ -1371,6 +1456,8 @@ function StockModal({ open, product, apiFetch, notify, onClose, onSaved }) {
 function SalesList({ apiFetch, notify }) {
   const [rows, setRows] = useState([]);
   const [q, setQ] = useState("");
+  const [period, setPeriod] = useState("day");
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
 
   const load = useCallback(async () => {
@@ -1389,9 +1476,13 @@ function SalesList({ apiFetch, notify }) {
 
   const filtered = useMemo(() => {
     const s = q.toLowerCase();
-    if (!s) return rows;
-    return rows.filter((r) => String(r.receipt_number || r.id || "").toLowerCase().includes(s));
-  }, [rows, q]);
+    return filterRowsByDate(rows, period).filter((r) =>
+      String(r.receipt_number || r.id || "").toLowerCase().includes(s)
+    );
+  }, [rows, q, period]);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / LIST_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageRows = filtered.slice((currentPage - 1) * LIST_PAGE_SIZE, currentPage * LIST_PAGE_SIZE);
 
   return (
     <section className="card">
@@ -1400,21 +1491,31 @@ function SalesList({ apiFetch, notify }) {
           <span className="eyebrow">HISTORY</span>
           <h2>Sales</h2>
         </div>
-        <div className="list-tools">
-          <input placeholder="Search receipt…" value={q} onChange={(e) => setQ(e.target.value)} />
-          <button className="ghost" onClick={load} disabled={loading}>{loading ? "Loading…" : "Refresh"}</button>
+        <div className="audit-controls">
+          <DateRangeFilter value={period} onChange={(value) => { setPeriod(value); setPage(1); }} label="Filter sales by date" />
+          <div className="list-tools">
+            <input placeholder="Search receipt…" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
+            <button className="ghost" onClick={() => { setPage(1); load(); }} disabled={loading}>{loading ? "Loading…" : "Refresh"}</button>
+          </div>
         </div>
       </div>
-      <Table
-        columns={[
-          { key: "receipt_number", label: "Receipt" },
-          { key: "created_at", label: "Date", render: (r) => r.created_at ? new Date(r.created_at).toLocaleString() : "—" },
-          { key: "payment_method", label: "Payment" },
-          { key: "payment_status", label: "Status" },
-          { key: "total_amount", label: "Total", render: (r) => money(r.total_amount) },
-        ]}
-        rows={filtered}
-      />
+      {loading ? <p className="muted">Loading sales…</p> : !filtered.length ? (
+        <p className="muted">{rows.length ? "No sales match this date range or search." : "No sales have been recorded yet."}</p>
+      ) : (
+        <>
+          <Table
+            columns={[
+              { key: "receipt_number", label: "Receipt" },
+              { key: "created_at", label: "Date", render: (r) => r.created_at ? new Date(r.created_at).toLocaleString() : "—" },
+              { key: "payment_method", label: "Payment" },
+              { key: "payment_status", label: "Status" },
+              { key: "total_amount", label: "Total", render: (r) => money(r.total_amount) },
+            ]}
+            rows={pageRows}
+          />
+          <ListPagination total={filtered.length} page={currentPage} onPageChange={setPage} />
+        </>
+      )}
     </section>
   );
 }
@@ -1501,6 +1602,8 @@ function CustomersPage({ apiFetch, notify }) {
 function AuditPage({ apiFetch }) {
   const [rows, setRows] = useState([]);
   const [query, setQuery] = useState("");
+  const [period, setPeriod] = useState("day");
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
 
@@ -1517,9 +1620,12 @@ function AuditPage({ apiFetch }) {
   }, [apiFetch]);
   useEffect(() => { load(); }, [load]);
 
-  const filtered = rows.filter((row) =>
+  const filtered = filterRowsByDate(rows, period).filter((row) =>
     `${row.actor} ${row.action} ${row.model_name} ${row.object_id} ${JSON.stringify(row.changes || {})}`.toLowerCase().includes(query.trim().toLowerCase())
   );
+  const pageCount = Math.max(1, Math.ceil(filtered.length / LIST_PAGE_SIZE));
+  const currentPage = Math.min(page, pageCount);
+  const pageRows = filtered.slice((currentPage - 1) * LIST_PAGE_SIZE, currentPage * LIST_PAGE_SIZE);
   const actionLabel = (action) => ({
     added: "Added",
     sold: "Sold",
@@ -1545,9 +1651,12 @@ function AuditPage({ apiFetch }) {
     <section className="card">
       <div className="list-head">
         <div className="section-intro"><span className="eyebrow">ACTIVITY</span><h2>Audit log</h2><p>Records are created for sales, customers, stock changes, and purchasing activity.</p></div>
-        <div className="list-tools">
-          <input placeholder="Search activity…" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <button className="ghost" onClick={load} disabled={loading}>{loading ? "Loading…" : "Refresh"}</button>
+        <div className="audit-controls">
+          <DateRangeFilter value={period} onChange={(value) => { setPeriod(value); setPage(1); }} label="Filter audit activity by date" />
+          <div className="list-tools">
+            <input placeholder="Search activity…" value={query} onChange={(e) => { setQuery(e.target.value); setPage(1); }} />
+            <button className="ghost" onClick={() => { setPage(1); load(); }} disabled={loading}>{loading ? "Loading…" : "Refresh"}</button>
+          </div>
         </div>
       </div>
       {error ? <p className="form-error">{error}</p> : loading ? <p className="muted">Loading audit events…</p> : !filtered.length ? <p className="muted">{rows.length ? "No audit events match that search." : "No recorded activity yet. New changes will appear here."}</p> : (
@@ -1573,8 +1682,9 @@ function AuditPage({ apiFetch }) {
             },
           },
           { key: "ip_address", label: "IP" },
-        ]} rows={filtered} />
+        ]} rows={pageRows} />
       )}
+      {!error && !loading && <ListPagination total={filtered.length} page={currentPage} onPageChange={setPage} />}
     </section>
   );
 }
@@ -1636,6 +1746,9 @@ function NotificationsPage({ apiFetch, notify }) {
 
 function PurchasingPage({ apiFetch, notify }) {
   const [orders, setOrders] = useState([]);
+  const [orderQuery, setOrderQuery] = useState("");
+  const [orderPeriod, setOrderPeriod] = useState("day");
+  const [orderPage, setOrderPage] = useState(1);
   const [suppliers, setSuppliers] = useState([]);
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -1731,6 +1844,7 @@ function PurchasingPage({ apiFetch, notify }) {
       });
       notify("ok", "Purchase order created.");
       setCreating(false);
+      setOrderPage(1);
       await load();
     } catch (e2) {
       setError(e2.message || "Could not create purchase order.");
@@ -1778,12 +1892,23 @@ function PurchasingPage({ apiFetch, notify }) {
     { key: "id", label: "Order", render: (row) => `PO-${row.id}` },
     { key: "supplier", label: "Supplier" },
     { key: "status", label: "Status", render: (row) => title(row.status) },
+    { key: "created_at", label: "Created", render: (row) => row.created_at ? new Date(row.created_at).toLocaleString() : "—" },
     { key: "expected_date", label: "Expected", render: (row) => row.expected_date || "—" },
     { key: "created_by", label: "Created by" },
     { key: "lines", label: "Products", render: (row) => row.lines.length },
     { key: "total", label: "Order value", render: (row) => money(row.lines.reduce((sum, line) => sum + Number(line.quantity_ordered) * Number(line.unit_cost), 0)) },
     { key: "actions", label: "Actions", render: (row) => row.status === "fully_received" || row.status === "cancelled" ? "—" : <button className="ghost small" onClick={() => startReceiving(row)}>Receive goods</button> },
   ];
+  const filteredOrders = useMemo(() => {
+    const search = orderQuery.trim().toLowerCase();
+    return filterRowsByDate(orders, orderPeriod).filter((order) => {
+      const supplierName = typeof order.supplier === "object" ? order.supplier?.name : order.supplier;
+      return `${order.id} PO-${order.id} ${supplierName || ""} ${order.status || ""} ${order.created_by || ""}`.toLowerCase().includes(search);
+    });
+  }, [orders, orderPeriod, orderQuery]);
+  const orderPageCount = Math.max(1, Math.ceil(filteredOrders.length / LIST_PAGE_SIZE));
+  const currentOrderPage = Math.min(orderPage, orderPageCount);
+  const pageOrders = filteredOrders.slice((currentOrderPage - 1) * LIST_PAGE_SIZE, currentOrderPage * LIST_PAGE_SIZE);
 
   return (
     <>
@@ -1808,8 +1933,23 @@ function PurchasingPage({ apiFetch, notify }) {
         {error && !creating && !receiving && <p className="form-error">{error}</p>}
       </section>
       <section className="card">
-        <div className="section-intro"><h2>Purchase orders</h2></div>
-        {loading ? <p className="muted">Loading purchase orders…</p> : !orders.length ? <p className="muted">No purchase orders yet. Add a supplier, then create an order.</p> : <Table columns={orderColumns} rows={orders} />}
+        <div className="list-head">
+          <div className="section-intro"><h2>Purchase orders</h2><p>{filteredOrders.length} order{filteredOrders.length === 1 ? "" : "s"}</p></div>
+          <div className="audit-controls">
+            <DateRangeFilter value={orderPeriod} onChange={(value) => { setOrderPeriod(value); setOrderPage(1); }} label="Filter purchase orders by date" />
+            <div className="list-tools">
+              <input placeholder="Search orders…" value={orderQuery} onChange={(e) => { setOrderQuery(e.target.value); setOrderPage(1); }} />
+            </div>
+          </div>
+        </div>
+        {loading ? <p className="muted">Loading purchase orders…</p> : !filteredOrders.length ? (
+          <p className="muted">{orders.length ? "No purchase orders match this date range or search." : "No purchase orders yet. Add a supplier, then create an order."}</p>
+        ) : (
+          <>
+            <Table columns={orderColumns} rows={pageOrders} />
+            <ListPagination total={filteredOrders.length} page={currentOrderPage} onPageChange={setOrderPage} />
+          </>
+        )}
       </section>
 
       <Modal open={creating} title="Create purchase order" onClose={() => setCreating(false)} wide>
@@ -2159,10 +2299,10 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .app { min-height: 100vh; }
 
 /* top bar */
-.topbar { display: flex; flex-direction: column; gap: 16px; padding: 18px 24px; background: #111827; color: #fff; }
+.topbar { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; background: #111827; color: #fff; }
 .brand h1 { margin: 5px 0 4px; font-size: 22px; letter-spacing: -0.02em; }
 .brand p { margin: 0; color: #aeb7c5; font-size: 13px; }
-.topbar-right { display: flex; flex-direction: column; gap: 10px; }
+.topbar-right { display: flex; flex-direction: column; gap: 12px; }
 .ghost { padding: 8px 12px; border: 1px solid #374151; background: transparent; color: #fff; border-radius: 8px; font-size: 13px; font-weight: 650; }
 .ghost:hover { background: #f3f4f6; border-color: #6b7280; }
 .card .ghost, .modal .ghost, .till-bar .ghost { border-color: #9ca3af; color: #1f2937; background: #fff; }
@@ -2171,9 +2311,10 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .ghost.small:hover { background: #f3f4f6; }
 .ghost.small.danger { color: #b42318; border-color: #fecaca; }
 .ghost.small.danger:hover { background: #fef2f2; }
-.till-badge { display: flex; align-items: center; gap: 10px; padding: 8px 12px; background: #1f2937; border-radius: 10px; }
-.till-badge strong { display: block; font-size: 13px; }
-.till-badge span { display: block; font-size: 11px; color: #9ca3af; }
+.till-badge { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 7px 12px; background: #1f2937; border: 1px solid #303b4b; border-radius: 999px; }
+.till-details { display: flex; align-items: center; gap: 7px; }
+.till-badge .till-label { color: #9ca3af; font-size: 11px; font-weight: 600; }
+.till-badge strong { display: block; font-size: 12px; }
 .till-dot { width: 9px; height: 9px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25); }
 .api-control { display: flex; flex-direction: column; gap: 6px; }
 .api-control > span { color: #d1d5db; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; }
@@ -2183,8 +2324,16 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 /* layout */
 .layout { display: flex; flex-direction: column; }
 .content { width: 100%; max-width: 1200px; margin: 0 auto; padding: 18px; }
-.sidebar { display: flex; flex-direction: column; background: #fff; border-bottom: 1px solid #e5e7eb; }
-.navigation { display: flex; gap: 6px; padding: 10px; overflow-x: auto; }
+.sidebar { position: sticky; top: 0; z-index: 30; display: flex; flex-direction: column; background: #fff; border-bottom: 1px solid #e5e7eb; }
+.sidebar.menu-open { max-height: 100vh; overflow-y: auto; }
+.mobile-nav-actions { display: flex; align-items: center; justify-content: space-between; padding: 4px 14px; }
+.menu-toggle { display: flex; flex-direction: column; justify-content: center; gap: 5px; width: 42px; height: 42px; margin: 8px 10px; padding: 10px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; cursor: pointer; }
+.menu-toggle span { display: block; width: 100%; height: 2px; border-radius: 2px; background: #111827; }
+.mobile-signout { padding: 8px 12px; border: 1px solid #d1d5db; border-radius: 8px; background: #fff; color: #374151; font-size: 13px; font-weight: 650; }
+.mobile-signout:hover { background: #f3f4f6; }
+.navigation { display: none; padding: 0 10px 10px; }
+.sidebar.menu-open .navigation { display: block; }
+.navigation-links { display: flex; flex-direction: column; gap: 6px; }
 .nav { flex: 0 0 auto; padding: 9px 13px; border: 0; border-radius: 8px; background: transparent; color: #4b5563; font-size: 13px; font-weight: 650; text-align: left; }
 .nav:hover { background: #f3f4f6; color: #111827; }
 .nav.active { background: #111827; color: #fff; }
@@ -2322,6 +2471,12 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .list-tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .list-tools input[type="text"], .list-tools input:not([type]) { flex: 1; min-width: 160px; padding: 8px 11px; border: 1px solid #d1d5db; border-radius: 8px; outline: none; }
 .list-tools input:focus { border-color: #6b7280; }
+.audit-controls { display: flex; flex-direction: column; gap: 8px; }
+.audit-periods { max-width: 100%; }
+.audit-periods button { padding: 7px 10px; white-space: nowrap; }
+.audit-pagination { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px solid #eef1f5; }
+.audit-page-buttons { display: flex; align-items: center; gap: 8px; }
+.audit-page-buttons .ghost { white-space: nowrap; }
 .toggle { display: inline-flex; align-items: center; gap: 6px; padding: 7px 10px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 13px; font-weight: 650; cursor: pointer; }
 .toggle input { margin: 0; }
 .table-wrap { overflow-x: auto; margin-top: 14px; }
@@ -2369,6 +2524,11 @@ tbody tr:hover { background: #fafbfc; }
 .form-error { padding: 10px 12px; border: 1px solid #fecaca; background: #fef2f2; color: #991b1b; border-radius: 8px; font-size: 13px; }
 
 /* responsive */
+@media (max-width: 639px) {
+  .topbar { gap: 12px; padding: 16px 18px; }
+  .brand h1 { font-size: 20px; }
+  .brand p { font-size: 12px; }
+}
 @media (min-width: 640px) {
   .topbar { flex-direction: row; align-items: center; justify-content: space-between; padding: 20px 30px; }
   .topbar-right { flex-direction: row; align-items: center; }
@@ -2378,14 +2538,23 @@ tbody tr:hover { background: #fafbfc; }
   .stat-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pos { grid-template-columns: 1.2fr 1fr; }
   .list-head { flex-direction: row; align-items: flex-end; justify-content: space-between; }
+  .audit-controls { align-items: flex-end; }
   .form-grid { grid-template-columns: 1fr 1fr; }
 }
+@media (max-width: 899px) {
+  .topbar-right { display: none; }
+}
 @media (min-width: 900px) {
-  .layout { flex-direction: row; }
-  .sidebar { width: 230px; flex: 0 0 230px; border-right: 1px solid #e5e7eb; border-bottom: 0; min-height: calc(100vh - 90px); }
-  .navigation { flex-direction: column; overflow: visible; padding: 12px; }
+  .topbar { width: calc(100% - 230px); margin-left: 230px; }
+  .topbar-right { display: flex; }
+  .layout { display: block; }
+  .sidebar { position: fixed; inset: 0 auto 0 0; z-index: 30; width: 230px; height: 100vh; overflow-y: auto; border-right: 1px solid #e5e7eb; border-bottom: 0; background: #f9fafb; }
+  .mobile-nav-actions { display: none; }
+  .menu-toggle { display: none; }
+  .navigation { display: block; overflow: visible; padding: 12px; }
+  .navigation-links { flex-direction: column; }
   .nav { width: 100%; }
-  .sidebar-foot { display: block; }
-  .content { padding: 28px; }
+  .sidebar-foot { display: block; margin-top: auto; }
+  .content { width: calc(100% - 230px); max-width: 1200px; margin: 0 0 0 230px; padding: 28px; }
 }
 `;

@@ -6,6 +6,9 @@ import POS from "./components/POS.jsx";
  * ===================================================================== */
 
 const API_DEFAULT = import.meta.env.VITE_API_BASE_URL || "https://michaelhyrax.alwaysdata.net/POS";
+const WHATSAPP_CONTACT_URL = `https://wa.me/254746251542?text=${encodeURIComponent(
+  "Hi, I would like to make an inquiry about Faulu POS for my business. Could you please share more information?"
+)}`;
 
 const BUSINESS_TYPE_GROUPS = [
   {
@@ -313,7 +316,7 @@ export default function App() {
   const api = API_DEFAULT;
   const [tokens, setTokens] = useState(loadTokens);
   const [view, setView] = useState("dashboard");
-  const [mode, setMode] = useState("login");
+  const [mode, setMode] = useState("home");
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState(null);
   const [till, setTill] = useState(null);
@@ -489,12 +492,16 @@ export default function App() {
       <main className="app">
         <style>{css}</style>
         {toast && <Toast toast={toast} />}
+        {mode === "home" ? (
+          <HomePage onLogin={() => setMode("login")} onSignup={() => setMode("signup")} />
+        ) : (
         <div className="auth-shell">
           <div className="auth-card card">
             <div className="brand-center">
-              <span className="eyebrow">TENANT POS</span>
-              <h1>Store Operations</h1>
-              <p>Sign in to open your till.</p>
+              <button className="home-back" type="button" onClick={() => setMode("home")}>← Faulu POS home</button>
+              <img className="faulu-logo-auth" src="/faulu-pos-logo.png" width="1536" height="1024" alt="Faulu POS — a smart POS system for Kenyan businesses" />
+              <h1>{mode === "login" ? "Welcome back" : "Set up your business"}</h1>
+              <p>{mode === "login" ? "Sign in to open your till." : "Create your account and get your store moving."}</p>
             </div>
             <AuthForm
               mode={mode}
@@ -504,6 +511,7 @@ export default function App() {
             />
           </div>
         </div>
+        )}
       </main>
     );
   }
@@ -573,6 +581,165 @@ export default function App() {
   );
 }
 
+function HomePage({ onLogin, onSignup }) {
+  return (
+    <div className="landing-page">
+      <header className="landing-header">
+        <a className="landing-brand" href="#home" aria-label="Faulu POS home">
+          <img className="landing-logo-image" src="/faulu-pos-logo.png" width="1536" height="1024" alt="Faulu POS — a smart POS system for Kenyan businesses" />
+        </a>
+        <nav className="landing-nav" aria-label="Main navigation">
+          <a href="#features">Features</a>
+          <a href="#businesses">For your business</a>
+          <a href="#contact">Contact</a>
+        </nav>
+        <div className="landing-header-actions">
+          <button className="landing-login" type="button" onClick={onLogin}>Log in</button>
+          <button className="landing-button landing-button-small" type="button" onClick={onSignup}>Create account <span aria-hidden="true">↗</span></button>
+        </div>
+      </header>
+
+      <main id="home">
+        <section className="landing-hero">
+          <div className="landing-hero-copy">
+            <p className="landing-kicker"><span /> BUILT FOR BUSINESS IN KENYA</p>
+            <h1>POS system for Kenyan businesses, <span>ready for every sale.</span></h1>
+            <p className="landing-hero-description">
+              Manage sales, inventory and reports with a Kenya-ready point of sale system. Send M-Pesa payment requests at checkout, track payment status and see your totals in Kenyan shillings. Made for dukas, shops, restaurants and wholesalers.
+            </p>
+            <div className="landing-hero-actions">
+              <button className="landing-button" type="button" onClick={onSignup}>Create your account <span aria-hidden="true">↗</span></button>
+              <button className="landing-text-button" type="button" onClick={onLogin}>Already have an account? Log in <span aria-hidden="true">→</span></button>
+            </div>
+            <div className="landing-proof">
+              <span className="landing-proof-icon" aria-hidden="true">✳</span>
+              <p><strong>One smart system.</strong> More time to grow your business.</p>
+            </div>
+          </div>
+
+          <div className="landing-visual" aria-label="Illustration of the Faulu POS sales dashboard">
+            <div className="landing-orbit landing-orbit-one" />
+            <div className="landing-orbit landing-orbit-two" />
+            <div className="landing-float-tag landing-float-top"><span>↗</span> Sales are looking up</div>
+            <div className="landing-dashboard">
+              <div className="landing-dashboard-top">
+                <div><span className="landing-dashboard-dot" /><span className="landing-dashboard-dot" /><span className="landing-dashboard-dot" /></div>
+                <span>faulu<span>pos</span></span>
+                <span className="landing-dashboard-avatar">M</span>
+              </div>
+              <div className="landing-dashboard-body">
+                <p className="landing-dashboard-label">SAMPLE DASHBOARD</p>
+                <h2>Your shop is <span>in motion.</span></h2>
+                <div className="landing-metric">
+                  <div><span>Sales today</span><strong>KSh 48,250</strong></div>
+                  <span className="landing-metric-change">↗ 12.8%</span>
+                </div>
+                <div className="landing-chart" aria-hidden="true">
+                  <span style={{ height: "28%" }} /><span style={{ height: "44%" }} /><span style={{ height: "37%" }} />
+                  <span style={{ height: "62%" }} /><span style={{ height: "53%" }} /><span style={{ height: "78%" }} />
+                  <span style={{ height: "65%" }} /><span style={{ height: "92%" }} /><span style={{ height: "72%" }} />
+                  <span style={{ height: "100%" }} /><span style={{ height: "82%" }} /><span style={{ height: "95%" }} />
+                </div>
+                <div className="landing-dashboard-foot"><span>9 AM</span><span>12 PM</span><span>3 PM</span><span>6 PM</span></div>
+                <div className="landing-stock-note"><span>✓</span> Your stock is up to date</div>
+              </div>
+            </div>
+            <div className="landing-float-tag landing-float-bottom"><span>✓</span> Sale complete</div>
+            <span className="landing-spark landing-spark-one">✳</span>
+            <span className="landing-spark landing-spark-two">✦</span>
+          </div>
+          <div className="landing-scroll-note"><span /> BUILT FOR EVERYDAY BUSINESS</div>
+        </section>
+
+        <section className="landing-ribbon" aria-label="Businesses supported by Faulu POS">
+          <span>MADE FOR KENYA</span><i>Retail & dukas</i><b>✳</b><i>M-Pesa checkout</i><b>✳</b><i>Restaurants</i><b>✳</b><i>Wholesale</i>
+        </section>
+
+        <section className="landing-features" id="features">
+          <div className="landing-section-heading">
+            <p className="landing-kicker"><span /> LESS GUESSWORK. MORE GROWTH.</p>
+            <h2>All the essentials.<br /><span>Nothing holding you back.</span></h2>
+            <p>Running a business takes enough energy. Faulu POS makes everyday operations feel simpler, from the first sale to the end-of-day check.</p>
+          </div>
+          <div className="landing-feature-grid">
+            <article className="landing-feature-card landing-feature-sales">
+              <span className="landing-feature-icon">↗</span>
+              <h3>Sell without slowing down</h3>
+              <p>Ring up sales with a straightforward point of sale built to keep your checkout moving.</p>
+              <span className="landing-feature-index">01 / SALES</span>
+            </article>
+            <article className="landing-feature-card landing-feature-stock">
+              <span className="landing-feature-icon">▦</span>
+              <h3>Know what’s in stock</h3>
+              <p>Keep products, prices and stock levels together. Make your next restock decision with more clarity.</p>
+              <span className="landing-feature-index">02 / INVENTORY</span>
+            </article>
+            <article className="landing-feature-card landing-feature-insights">
+              <span className="landing-feature-icon">⌁</span>
+              <h3>See the bigger picture</h3>
+              <p>Bring sales activity and business reports into one place, so you can make your next move informed.</p>
+              <span className="landing-feature-index">03 / INSIGHTS</span>
+            </article>
+            <article className="landing-feature-card landing-feature-mpesa">
+              <span className="landing-feature-icon">KSh</span>
+              <h3>M-Pesa integrated at checkout</h3>
+              <p>Choose M-Pesa, enter the customer’s Kenyan phone number and send a payment request. Faulu POS tracks the payment status; cash checkout is there too.</p>
+              <span className="landing-feature-index">04 / PAYMENTS</span>
+            </article>
+          </div>
+        </section>
+
+        <section className="landing-businesses" id="businesses">
+          <div>
+            <p className="landing-kicker"><span /> MADE FOR THE WAY KENYA DOES BUSINESS</p>
+            <h2>A better fit for<br /><span>Kenyan businesses.</span></h2>
+            <p className="landing-business-description">From a neighbourhood duka to a busy restaurant or wholesale shop, Faulu POS brings sales, stock and M-Pesa checkout together in one practical system.</p>
+            <button className="landing-button" type="button" onClick={onSignup}>Find your flow <span aria-hidden="true">↗</span></button>
+          </div>
+          <ul className="landing-business-list">
+            <li><span>01</span> Shops, kiosks & retail stores <b>↗</b></li>
+            <li><span>02</span> Restaurants, cafés & takeaways <b>↗</b></li>
+            <li><span>03</span> Wholesalers & distributors <b>↗</b></li>
+            <li><span>04</span> Fashion, beauty & specialty stores <b>↗</b></li>
+            <li><span>05</span> Growing businesses of all kinds <b>↗</b></li>
+          </ul>
+        </section>
+
+        <section className="landing-cta" id="contact">
+          <span className="landing-cta-spark" aria-hidden="true">✳</span>
+          <p className="landing-kicker"><span /> YOUR NEXT CHAPTER STARTS HERE</p>
+          <h2>Make room for<br /><span>what’s next.</span></h2>
+          <p>Bring your sales, stock and day-to-day business into better focus with Faulu POS.</p>
+          <button className="landing-button landing-button-light" type="button" onClick={onSignup}>Create your account <span aria-hidden="true">↗</span></button>
+          <div className="landing-contact-links">
+            <a href={WHATSAPP_CONTACT_URL} target="_blank" rel="noopener noreferrer">WhatsApp <strong>0746 251 542</strong></a>
+            <a href="tel:+254746251542">Call <strong>0746 251 542</strong></a>
+            <a href="mailto:michael@icodenexus.com">Email <strong>michael@icodenexus.com</strong></a>
+          </div>
+        </section>
+      </main>
+
+      <footer className="landing-footer">
+        <a className="landing-brand" href="#home" aria-label="Faulu POS home"><img className="landing-logo-image landing-logo-footer" src="/faulu-pos-logo.png" width="1536" height="1024" alt="Faulu POS" /></a>
+        <p>Faulu POS — a point of sale system for businesses ready to move forward.</p>
+        <a href="mailto:michael@icodenexus.com">Get in touch <span aria-hidden="true">↗</span></a>
+      </footer>
+      <a
+        className="landing-whatsapp-float"
+        href={WHATSAPP_CONTACT_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Chat with Faulu POS on WhatsApp"
+      >
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M12 3a8.7 8.7 0 0 0-7.5 13.1L3.3 20.8l4.8-1.2A8.7 8.7 0 1 0 12 3Zm0 15.8a7 7 0 0 1-3.5-.9l-.3-.2-2.8.7.7-2.7-.2-.3a7 7 0 1 1 6.1 3.4Zm3.8-5.3c-.2-.1-1.3-.6-1.5-.7-.2-.1-.4-.1-.5.1-.2.2-.6.7-.7.8-.1.1-.3.2-.5.1-.2-.1-.9-.3-1.8-1.1-.7-.6-1.1-1.3-1.2-1.5-.1-.2 0-.3.1-.4l.4-.5.2-.4c.1-.1 0-.3 0-.4s-.5-1.2-.7-1.6c-.2-.4-.3-.4-.5-.4h-.4c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9s.8 2.2.9 2.4c.1.2 1.6 2.4 3.8 3.3.5.2.9.4 1.2.4.5.2 1 .1 1.3.1.4-.1 1.3-.5 1.5-1 .2-.5.2-.9.1-1 0-.1-.2-.2-.4-.3Z" />
+        </svg>
+        <span>Chat with us</span>
+      </a>
+    </div>
+  );
+}
+
 /* ========================================================================
  * Error helpers
  * ===================================================================== */
@@ -604,9 +771,12 @@ function Topbar({ till, tokens, onLogout }) {
   return (
     <header className="topbar">
       <div className="brand">
-        <span className="eyebrow">TENANT POS</span>
-        <h1>Store Operations</h1>
-        <p>{tokens?.tenant_schema ? `Tenant: ${tokens.tenant_schema}` : "Connected to Django."} · {title(tokens?.role || "cashier")}</p>
+        <img className="faulu-logo-topbar" src="/faulu-pos-logo.png" width="1536" height="1024" alt="Faulu POS" />
+        <div className="brand-details">
+          <span className="eyebrow">KENYA POS</span>
+          <h1>Store Operations</h1>
+          <p>{tokens?.tenant_schema ? `Tenant: ${tokens.tenant_schema}` : "Connected to Django."} · {title(tokens?.role || "cashier")}</p>
+        </div>
       </div>
       <div className="topbar-right">
         {till && (
@@ -2300,8 +2470,11 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 
 /* top bar */
 .topbar { display: flex; flex-direction: column; gap: 16px; padding: 20px 24px; background: #111827; color: #fff; }
+.brand { display: flex; align-items: center; gap: 16px; }
 .brand h1 { margin: 5px 0 4px; font-size: 22px; letter-spacing: -0.02em; }
 .brand p { margin: 0; color: #aeb7c5; font-size: 13px; }
+.faulu-logo-topbar { display: block; width: 126px; height: 84px; border-radius: 9px; background: #fff; object-fit: contain; }
+.brand-details { min-width: 0; }
 .topbar-right { display: flex; flex-direction: column; gap: 12px; }
 .ghost { padding: 8px 12px; border: 1px solid #374151; background: transparent; color: #fff; border-radius: 8px; font-size: 13px; font-weight: 650; }
 .ghost:hover { background: #f3f4f6; border-color: #6b7280; }
@@ -2391,6 +2564,7 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 .auth-shell { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; overflow: auto; }
 .auth-card { width: 100%; max-width: 460px; }
 .brand-center { text-align: center; margin-bottom: 12px; }
+.faulu-logo-auth { display: block; width: 156px; height: 104px; margin: 0 auto 10px; border-radius: 10px; background: #fff; object-fit: contain; }
 .brand-center h1 { margin: 6px 0 4px; font-size: 24px; letter-spacing: -0.02em; }
 .brand-center p { margin: 0; color: #6b7280; font-size: 13px; }
 
@@ -2531,6 +2705,8 @@ tbody tr:hover { background: #fafbfc; }
 /* responsive */
 @media (max-width: 639px) {
   .topbar { gap: 12px; padding: 16px 18px; }
+  .brand { gap: 12px; }
+  .faulu-logo-topbar { width: 96px; height: 64px; }
   .brand h1 { font-size: 20px; }
   .brand p { font-size: 12px; }
 }
@@ -2561,5 +2737,163 @@ tbody tr:hover { background: #fafbfc; }
   .nav { width: 100%; }
   .sidebar-foot { display: block; margin-top: auto; }
   .content { width: calc(100% - 230px); max-width: 1200px; margin: 0 0 0 230px; padding: 28px; }
+}
+
+/* public Faulu POS landing page */
+.landing-page { --landing-ink: #17231e; --landing-green: #126b4b; --landing-lime: #d7f56b; --landing-paper: #f6f7f0; min-height: 100vh; color: var(--landing-ink); background: var(--landing-paper); font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+.landing-page button { font-family: inherit; }
+.landing-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 17px max(6%, calc((100% - 1267px) / 2)); background: #123f30; box-shadow: 0 5px 20px rgba(18,63,48,.15); }
+.landing-brand { display: inline-flex; align-items: center; gap: 9px; color: #fff; text-decoration: none; font-size: 20px; font-weight: 850; letter-spacing: -1.2px; }
+.landing-logo-image { display: block; width: 138px; height: 92px; border-radius: 9px; background: #fff; object-fit: contain; }
+.landing-logo-footer { width: 126px; height: 84px; }
+.landing-brand > span:last-child > span, .landing-dashboard-top > span:nth-child(2) > span { color: var(--landing-green); }
+.landing-header .landing-brand > span:last-child > span { color: var(--landing-lime); }
+.landing-brand-mark { display: grid; width: 31px; height: 31px; place-items: center; border-radius: 10px 10px 10px 3px; background: var(--landing-green); color: var(--landing-lime); font-size: 18px; font-weight: 900; }
+.landing-header .landing-brand-mark { background: var(--landing-lime); color: #123f30; }
+.landing-nav { display: none; align-items: center; gap: 30px; }
+.landing-nav a, .landing-login { color: #d7e4da; text-decoration: none; font-size: 13px; font-weight: 650; }
+.landing-nav a:hover, .landing-login:hover { color: var(--landing-lime); }
+.landing-header-actions { display: flex; align-items: center; gap: 10px; }
+.landing-login { padding: 9px 5px; border: 0; background: transparent; cursor: pointer; }
+.landing-button { display: inline-flex; min-height: 49px; align-items: center; justify-content: center; gap: 20px; padding: 0 20px; border: 0; border-radius: 7px; background: var(--landing-green); color: #fff; font-size: 13px; font-weight: 750; cursor: pointer; transition: transform .18s ease, background .18s ease; }
+.landing-button:hover { transform: translateY(-2px); background: #0c583d; }
+.landing-button span { font-size: 17px; }
+.landing-button-small { min-height: 39px; gap: 9px; padding: 0 13px; font-size: 12px; }
+.landing-header .landing-button-small { background: var(--landing-lime); color: #173a2b; }
+.landing-header .landing-button-small:hover { background: #e3ff91; }
+.landing-page section[id] { scroll-margin-top: 85px; }
+.landing-hero { position: relative; display: grid; grid-template-columns: 1fr; gap: 22px; max-width: 1440px; min-height: 620px; margin: auto; padding: 48px 7% 66px; overflow: hidden; }
+.landing-hero-copy { position: relative; z-index: 1; align-self: center; max-width: 590px; }
+.landing-kicker { display: flex; align-items: center; gap: 9px; margin: 0 0 17px; color: #65756a; font-size: 10px; font-weight: 800; letter-spacing: 1.4px; }
+.landing-kicker > span { width: 7px; height: 7px; border-radius: 50%; background: #83b72b; box-shadow: 0 0 0 4px rgba(131,183,43,.13); }
+.landing-hero h1 { max-width: 620px; margin: 0; font-size: clamp(42px, 8vw, 78px); font-weight: 780; line-height: .99; letter-spacing: -4px; }
+.landing-hero h1 > span, .landing-section-heading h2 > span, .landing-businesses h2 > span { color: var(--landing-green); }
+.landing-hero-description { max-width: 455px; margin: 23px 0 25px; color: #647168; font-size: 15px; line-height: 1.75; }
+.landing-hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 17px; }
+.landing-text-button { padding: 10px 0; border: 0; background: transparent; color: #53625a; font-size: 12px; font-weight: 700; cursor: pointer; }
+.landing-text-button span { padding-left: 5px; color: var(--landing-green); font-size: 16px; }
+.landing-proof { display: flex; align-items: center; gap: 10px; margin-top: 37px; }
+.landing-proof-icon { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #d5dfc7; border-radius: 50%; color: var(--landing-green); }
+.landing-proof p { margin: 0; color: #78827a; font-size: 11px; }
+.landing-proof strong { color: #35443a; }
+.landing-visual { position: relative; display: grid; min-height: 370px; place-items: center; isolation: isolate; }
+.landing-visual:before { position: absolute; z-index: -2; width: min(85vw, 390px); aspect-ratio: 1; border-radius: 50%; background: #e3edcc; content: ""; }
+.landing-orbit { position: absolute; z-index: -1; width: min(95vw, 450px); aspect-ratio: 1; border: 1px solid rgba(18,107,75,.14); border-radius: 50%; }
+.landing-orbit-two { width: min(112vw, 530px); }
+.landing-dashboard { width: min(100%, 385px); overflow: hidden; border: 1px solid rgba(33,63,46,.1); border-radius: 13px; background: #fff; box-shadow: 0 26px 65px rgba(32,61,41,.16); transform: rotate(-2deg); }
+.landing-dashboard-top { display: flex; height: 43px; align-items: center; justify-content: space-between; padding: 0 15px; border-bottom: 1px solid #edf0e9; color: #89938b; font-size: 11px; font-weight: 850; letter-spacing: -.4px; }
+.landing-dashboard-dot { display: inline-block; width: 6px; height: 6px; margin-right: 4px; border-radius: 50%; background: #d5dbd2; }
+.landing-dashboard-avatar { display: grid; width: 23px; height: 23px; place-items: center; border-radius: 50%; background: #edf4df; color: var(--landing-green); font-size: 10px; }
+.landing-dashboard-body { padding: 22px; }
+.landing-dashboard-label { margin: 0 0 7px; color: #8a958b; font-size: 8px; font-weight: 800; letter-spacing: 1.15px; }
+.landing-dashboard-body h2 { margin: 0 0 21px; font-size: 19px; letter-spacing: -.7px; }
+.landing-dashboard-body h2 span { color: var(--landing-green); }
+.landing-metric { display: flex; align-items: flex-end; justify-content: space-between; }
+.landing-metric div { display: grid; gap: 5px; }
+.landing-metric div > span { color: #88938a; font-size: 10px; }
+.landing-metric strong { font-size: 24px; letter-spacing: -1px; }
+.landing-metric-change { padding: 5px 7px; border-radius: 5px; background: #eef6dd; color: #578323; font-size: 9px; font-weight: 800; }
+.landing-chart { display: flex; height: 107px; align-items: flex-end; gap: 7px; margin-top: 17px; padding-bottom: 7px; border-bottom: 1px solid #e8ede5; }
+.landing-chart span { flex: 1; border-radius: 3px 3px 0 0; background: #c9dfa0; }
+.landing-chart span:nth-child(3n), .landing-chart span:nth-child(8), .landing-chart span:nth-child(10) { background: var(--landing-green); }
+.landing-dashboard-foot { display: flex; justify-content: space-between; padding-top: 6px; color: #9aa39b; font-size: 8px; }
+.landing-stock-note { display: flex; align-items: center; gap: 7px; margin-top: 19px; padding: 9px 10px; border-radius: 6px; background: #f4f7ed; color: #53654d; font-size: 9px; font-weight: 650; }
+.landing-stock-note span { color: var(--landing-green); font-size: 13px; }
+.landing-float-tag { position: absolute; display: flex; align-items: center; gap: 8px; padding: 10px 13px; border: 1px solid rgba(24,64,43,.08); border-radius: 8px; background: #fff; box-shadow: 0 11px 26px rgba(32,61,41,.11); color: #415047; font-size: 10px; font-weight: 700; }
+.landing-float-tag span { display: grid; width: 20px; height: 20px; place-items: center; border-radius: 6px; background: #edf5df; color: var(--landing-green); }
+.landing-float-top { top: 17%; right: 0; }
+.landing-float-bottom { bottom: 12%; left: -1%; }
+.landing-spark { position: absolute; color: #83a93c; }
+.landing-spark-one { top: 12%; left: 10%; font-size: 24px; }
+.landing-spark-two { right: 7%; bottom: 14%; color: #b27835; font-size: 22px; }
+.landing-scroll-note { position: absolute; right: 7%; bottom: 20px; display: flex; align-items: center; gap: 9px; color: #8c978d; font-size: 8px; font-weight: 800; letter-spacing: 1.1px; }
+.landing-scroll-note span { width: 27px; height: 1px; background: #9eaa9b; }
+.landing-ribbon { display: flex; min-height: 74px; align-items: center; justify-content: center; flex-wrap: wrap; gap: 9px 17px; padding: 19px 6%; border-top: 1px solid #e7eadd; border-bottom: 1px solid #e7eadd; background: #fbfcf8; }
+.landing-ribbon > span { color: #879188; font-size: 8px; font-weight: 850; letter-spacing: 1.3px; }
+.landing-ribbon i { color: #45554a; font-size: 12px; font-style: normal; font-weight: 700; }
+.landing-ribbon b { color: #a9bd85; font-size: 10px; }
+.landing-features { max-width: 1280px; margin: auto; padding: 83px 7%; }
+.landing-section-heading { max-width: 580px; }
+.landing-section-heading h2, .landing-businesses h2, .landing-cta h2 { margin: 0; font-size: clamp(34px, 5vw, 55px); line-height: 1.07; letter-spacing: -2.6px; }
+.landing-section-heading > p:last-child { max-width: 470px; margin: 17px 0 0; color: #707b72; font-size: 13px; line-height: 1.7; }
+.landing-feature-grid { display: grid; grid-template-columns: 1fr; gap: 13px; margin-top: 37px; }
+.landing-feature-card { position: relative; min-height: 214px; padding: 24px; overflow: hidden; border: 1px solid #e7ebdf; border-radius: 10px; background: #fff; }
+.landing-feature-card:after { position: absolute; right: -24px; bottom: -57px; width: 130px; height: 130px; border: 1px solid rgba(18,107,75,.12); border-radius: 50%; box-shadow: 0 0 0 17px rgba(18,107,75,.03), 0 0 0 36px rgba(18,107,75,.025); content: ""; }
+.landing-feature-icon { display: grid; width: 38px; height: 38px; place-items: center; border-radius: 10px; background: #edf4df; color: var(--landing-green); font-size: 21px; font-weight: 750; }
+.landing-feature-card h3 { margin: 20px 0 8px; font-size: 17px; letter-spacing: -.5px; }
+.landing-feature-card p { max-width: 300px; margin: 0; color: #788279; font-size: 11px; line-height: 1.65; }
+.landing-feature-index { position: absolute; right: 18px; bottom: 17px; color: #9aa39a; font-size: 8px; font-weight: 800; letter-spacing: 1px; }
+.landing-feature-stock { background: #f1f5e9; }
+.landing-feature-insights { background: #f0f3ed; }
+.landing-feature-mpesa { border-color: #123f30; background: #123f30; color: #fff; }
+.landing-feature-mpesa:after { border-color: rgba(215,245,107,.2); box-shadow: 0 0 0 17px rgba(215,245,107,.035), 0 0 0 36px rgba(215,245,107,.025); }
+.landing-feature-mpesa .landing-feature-icon { background: var(--landing-lime); color: #173a2b; font-size: 13px; }
+.landing-feature-mpesa h3 { color: #fff; }
+.landing-feature-mpesa p { color: #c6d4ca; }
+.landing-feature-mpesa .landing-feature-index { color: var(--landing-lime); }
+.landing-businesses { display: grid; grid-template-columns: 1fr; gap: 34px; padding: 72px 7%; background: #e9eee2; }
+.landing-businesses h2 { max-width: 510px; }
+.landing-business-description { max-width: 430px; margin: 17px 0 23px; color: #637166; font-size: 13px; line-height: 1.75; }
+.landing-business-list { align-self: center; margin: 0; padding: 0; list-style: none; }
+.landing-business-list li { display: grid; grid-template-columns: 34px 1fr 18px; align-items: center; gap: 8px; min-height: 57px; border-bottom: 1px solid #d4ddce; color: #293a30; font-size: 12px; font-weight: 700; }
+.landing-business-list li > span { color: #8b9b88; font-size: 9px; font-weight: 800; }
+.landing-business-list li > b { color: var(--landing-green); font-size: 14px; }
+.landing-cta { position: relative; display: flex; align-items: center; flex-direction: column; padding: 76px 7% 53px; overflow: hidden; background: #123f30; color: #fff; text-align: center; }
+.landing-cta:before, .landing-cta:after { position: absolute; width: 350px; height: 350px; border: 1px solid rgba(215,245,107,.13); border-radius: 50%; content: ""; }
+.landing-cta:before { top: -240px; left: -180px; box-shadow: 0 0 0 24px rgba(215,245,107,.025), 0 0 0 48px rgba(215,245,107,.025); }
+.landing-cta:after { right: -210px; bottom: -250px; box-shadow: 0 0 0 24px rgba(215,245,107,.025), 0 0 0 48px rgba(215,245,107,.025); }
+.landing-cta .landing-kicker { color: #c2d4c7; }
+.landing-cta h2 > span { color: var(--landing-lime); }
+.landing-cta > p:not(.landing-kicker) { max-width: 390px; margin: 15px 0 22px; color: #c6d4ca; font-size: 12px; line-height: 1.7; }
+.landing-button-light { background: var(--landing-lime); color: #173a2b; }
+.landing-button-light:hover { background: #e3ff91; }
+.landing-cta-spark { position: absolute; top: 24px; right: 16%; color: var(--landing-lime); font-size: 29px; }
+.landing-contact-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 26px; width: 100%; margin-top: 39px; padding-top: 22px; border-top: 1px solid rgba(255,255,255,.18); }
+.landing-contact-links a { display: flex; flex-direction: column; gap: 5px; color: #b4c9ba; text-decoration: none; font-size: 9px; }
+.landing-contact-links a:hover { color: #fff; }
+.landing-contact-links strong { color: #fff; font-size: 11px; }
+.landing-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 20px 7%; background: #0d3024; color: #c6d4ca; }
+.landing-footer .landing-brand { color: #fff; font-size: 16px; }
+.landing-footer .landing-brand-mark { width: 26px; height: 26px; font-size: 15px; }
+.landing-footer p { margin: 0; color: #a5b8aa; font-size: 9px; }
+.landing-footer > a:last-child { color: var(--landing-lime); text-decoration: none; font-size: 10px; font-weight: 700; }
+.landing-footer > a:last-child span { padding-left: 5px; }
+.landing-whatsapp-float { position: fixed; right: 24px; bottom: calc(22px + env(safe-area-inset-bottom, 0px)); z-index: 15; display: inline-flex; min-height: 54px; align-items: center; gap: 10px; padding: 0 20px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; background: #168c55; box-shadow: 0 8px 26px rgba(13,48,36,.3); color: #fff; text-decoration: none; font-size: 13px; font-weight: 750; transition: transform .18s ease, background .18s ease; }
+.landing-whatsapp-float:hover { transform: translateY(-3px); background: #117849; }
+.landing-whatsapp-float:focus-visible { outline: 3px solid var(--landing-lime); outline-offset: 3px; }
+.landing-whatsapp-float svg { width: 24px; height: 24px; fill: currentColor; }
+.home-back { display: block; margin: 0 auto 15px; padding: 6px 0; border: 0; background: transparent; color: #53625a; font-size: 12px; font-weight: 650; cursor: pointer; }
+@media (min-width: 560px) {
+  .landing-header { padding-top: 20px; padding-bottom: 20px; }
+  .landing-hero { padding-top: 57px; }
+  .landing-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 820px) {
+  .landing-nav { display: flex; }
+  .landing-hero { grid-template-columns: 1.05fr .95fr; align-items: center; min-height: 650px; padding-top: 65px; padding-bottom: 80px; }
+  .landing-visual { min-height: 470px; }
+  .landing-float-top { right: -5%; }
+  .landing-float-bottom { left: -5%; }
+  .landing-feature-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .landing-businesses { grid-template-columns: 1fr 1fr; align-items: center; gap: 8%; padding-top: 91px; padding-bottom: 91px; }
+}
+@media (min-width: 1200px) {
+  .landing-feature-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (max-width: 460px) {
+  .landing-header { padding-right: 4%; padding-left: 4%; }
+  .landing-header .landing-logo-image { width: 112px; height: 75px; }
+  .landing-brand { gap: 6px; font-size: 18px; }
+  .landing-brand-mark { width: 27px; height: 27px; }
+  .landing-header-actions { gap: 7px; }
+  .landing-button-small { min-height: 35px; padding: 0 9px; font-size: 10px; }
+  .landing-login { font-size: 11px; }
+  .landing-hero { padding-right: 6%; padding-left: 6%; }
+  .landing-hero h1 { letter-spacing: -2.8px; }
+  .landing-hero-actions { gap: 9px; }
+  .landing-text-button { font-size: 10px; }
+  .landing-float-tag { padding: 8px 9px; font-size: 9px; }
+  .landing-footer { justify-content: center; text-align: center; }
+  .landing-whatsapp-float { right: 16px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); min-height: 50px; padding: 0 16px; font-size: 12px; }
 }
 `;

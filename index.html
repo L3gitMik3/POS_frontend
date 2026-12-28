@@ -1,13 +1,87 @@
 <!doctype html>
-<html lang="en">
+<html lang="en-KE">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>pos</title>
+    <meta name="theme-color" content="#123f30" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="description" content="Faulu POS is a Kenyan POS system for shops, restaurants and wholesalers. Track sales and stock, view reports, and send M-Pesa payment requests at checkout." />
+    <meta name="keywords" content="POS system Kenya, POS software Kenya, M-Pesa POS integration, M-Pesa POS system, retail POS Kenya, shop POS system Kenya, restaurant POS Kenya, Kenyan point of sale, inventory management Kenya" />
+    <meta property="og:locale" content="en_KE" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Faulu POS Kenya | M-Pesa POS & Inventory Software" />
+    <meta property="og:description" content="A POS system for Kenyan businesses. Manage sales, inventory and reports, and send M-Pesa payment requests at checkout." />
+    <meta name="twitter:card" content="summary" />
+    <title>Faulu POS Kenya | M-Pesa POS & Inventory Software</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "Faulu POS",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "description": "A POS system for Kenyan businesses to manage sales, inventory and reports, with M-Pesa payment requests at checkout.",
+        "areaServed": {
+          "@type": "Country",
+          "name": "Kenya"
+        },
+        "featureList": [
+          "M-Pesa payment requests and payment status tracking at checkout",
+          "Sales and inventory management",
+          "Sales reporting"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "telephone": "+254746251542",
+          "email": "michael@icodenexus.com",
+          "contactType": "customer support"
+        }
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <header class="seo-fallback-header">
+        <a href="/" aria-label="Faulu POS Kenya home"><img class="seo-fallback-logo" src="/faulu-pos-logo.png" width="1536" height="1024" alt="Faulu POS — a smart POS system for Kenyan businesses" /></a>
+        <a href="#seo-contact">Contact</a>
+      </header>
+      <main class="seo-fallback">
+        <p>POINT OF SALE FOR KENYAN BUSINESSES</p>
+        <h1>POS system for Kenyan businesses—with M-Pesa integration.</h1>
+        <p>Manage sales, inventory and reports with Faulu POS. Send M-Pesa payment requests to a customer's Kenyan phone number at checkout, track payment status, and accept cash too. See totals in Kenyan shillings (KSh).</p>
+        <h2>Retail, restaurant and wholesale POS for Kenya</h2>
+        <p>Faulu POS is designed for Kenyan shops, dukas, kiosks, minimarts, restaurants, cafés, takeaways, wholesalers and growing businesses.</p>
+        <h2>Simple sales and stock management</h2>
+        <p>Record point-of-sale transactions, keep an eye on product stock and review sales reports in one business system.</p>
+      </main>
+      <footer class="seo-fallback-footer" id="seo-contact">
+        <strong>Faulu POS Kenya</strong>
+        <a href="https://wa.me/254746251542?text=Hi%2C%20I%20would%20like%20to%20make%20an%20inquiry%20about%20Faulu%20POS%20for%20my%20business.%20Could%20you%20please%20share%20more%20information%3F">WhatsApp 0746 251 542</a>
+        <a href="tel:+254746251542">Call 0746 251 542</a>
+        <a href="mailto:michael@icodenexus.com">michael@icodenexus.com</a>
+      </footer>
+    </div>
+    <style>
+      .seo-fallback-header, .seo-fallback-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 18px max(6%, calc((100% - 1267px) / 2)); background: #123f30; color: #fff; font: 600 14px system-ui, sans-serif; }
+      .seo-fallback-header a, .seo-fallback-footer a { color: inherit; text-decoration: none; }
+      .seo-fallback-header a:first-child { font-size: 20px; font-weight: 850; }
+      .seo-fallback-header span { color: #d7f56b; font-size: 10px; }
+      .seo-fallback-logo { display: block; width: 138px; height: 92px; border-radius: 9px; background: #fff; object-fit: contain; }
+      .seo-fallback { max-width: 1000px; margin: auto; padding: 64px 7%; color: #17231e; font: 16px/1.7 system-ui, sans-serif; }
+      .seo-fallback > p:first-child { color: #126b4b; font-size: 12px; font-weight: 800; letter-spacing: 1px; }
+      .seo-fallback h1 { max-width: 800px; font-size: clamp(38px, 7vw, 64px); line-height: 1.05; letter-spacing: -2px; }
+      .seo-fallback h2 { margin-top: 40px; font-size: 25px; }
+      .seo-fallback-footer { justify-content: center; background: #0d3024; }
+      @media (max-width: 540px) { .seo-fallback-header, .seo-fallback-footer { padding-right: 5%; padding-left: 5%; } .seo-fallback-logo { width: 112px; height: 75px; } }
+    </style>
+    <noscript>
+      <main>
+        <h1>Faulu POS: the point of sale system for every kind of business</h1>
+        <p>Manage sales, inventory and reports with a simple POS system for retail shops, restaurants, cafés, wholesalers and growing businesses.</p>
+        <p>Contact Faulu POS: <a href="tel:+254746251542">0746 251 542</a> or <a href="mailto:michael@icodenexus.com">michael@icodenexus.com</a>.</p>
+      </main>
+    </noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

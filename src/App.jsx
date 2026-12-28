@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import POS from "./components/POS.jsx";
 
 /* ========================================================================
@@ -920,9 +920,8 @@ function AuthForm({ mode, setMode, busy, onSubmit }) {
         </>
       )}
       <Field label="Username" value={form.username} onChange={set("username")} required autoComplete="username" />
-      <Field
+      <PasswordField
         label="Password"
-        type="password"
         value={form.password}
         onChange={set("password")}
         required
@@ -2271,7 +2270,7 @@ function UsersPage({ apiFetch, notify }) {
       <form onSubmit={createUser} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12, alignItems: "end", marginBottom: 20 }}>
         <Field label="Full name" value={form.full_name} onChange={(event) => setForm((current) => ({ ...current, full_name: event.target.value }))} />
         <Field label="Username" value={form.username} onChange={(event) => setForm((current) => ({ ...current, username: event.target.value }))} required autoComplete="off" />
-        <Field label="Temporary password (8+ characters)" type="password" minLength={8} value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} required autoComplete="new-password" />
+        <PasswordField label="Temporary password (8+ characters)" minLength={8} value={form.password} onChange={(event) => setForm((current) => ({ ...current, password: event.target.value }))} required autoComplete="new-password" />
         <label className="field">
           <span>Role</span>
           <select value={form.role} onChange={(event) => setForm((current) => ({ ...current, role: event.target.value }))}>
@@ -2438,6 +2437,31 @@ function ReportChart({ series, valueKey, formatValue, color }) {
   );
 }
 
+function PasswordField({ label, ...props }) {
+  const [visible, setVisible] = useState(false);
+  const inputId = useId();
+  const labelId = `${inputId}-label`;
+
+  return (
+    <div className="field password-field">
+      <span id={labelId}>{label}</span>
+      <div className="password-input-wrap">
+        <input {...props} id={inputId} aria-labelledby={labelId} type={visible ? "text" : "password"} />
+        <button
+          type="button"
+          className="password-visibility-toggle"
+          aria-label={visible ? "Hide password" : "Show password"}
+          aria-controls={inputId}
+          aria-pressed={visible}
+          onClick={() => setVisible((current) => !current)}
+        >
+          {visible ? "Hide" : "Show"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function Field({ label, ...props }) {
   return (
     <label className="field">
@@ -2542,6 +2566,11 @@ button:disabled { cursor: not-allowed; opacity: 0.55; }
 }
 .field textarea { min-height: 70px; resize: vertical; }
 .field input:focus, .field select:focus, .field textarea:focus { border-color: #6b7280; box-shadow: 0 0 0 3px rgba(107,114,128,0.12); }
+.password-input-wrap { position: relative; display: flex; align-items: center; }
+.password-input-wrap input { width: 100%; padding-right: 68px; }
+.password-visibility-toggle { position: absolute; right: 8px; padding: 6px 8px; border: 0; border-radius: 5px; background: transparent; color: #126b4b; font-size: 12px; font-weight: 750; }
+.password-visibility-toggle:hover { background: #edf4df; }
+.password-visibility-toggle:focus-visible { outline: 2px solid #126b4b; outline-offset: 1px; }
 .field.checkbox { flex-direction: row; align-items: center; gap: 8px; }
 .field.checkbox input { min-height: auto; width: 16px; height: 16px; }
 .field.checkbox span { font-size: 13px; font-weight: 650; }
